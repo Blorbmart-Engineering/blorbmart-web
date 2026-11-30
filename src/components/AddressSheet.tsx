@@ -307,6 +307,13 @@ export function AddressForm({
       setError('Enter the town or city.')
       return
     }
+    // A pin with nobody to call at the door is useless to the rider — this
+    // field defaults from the account's phone, but was freely editable down
+    // to empty with nothing stopping submit.
+    if (phone.trim().replace(/\D/g, '').length < 10) {
+      setError('Enter a phone number the rider can reach you on.')
+      return
+    }
     setError(null)
     void onSubmit({
       docId: '',
@@ -351,7 +358,7 @@ export function AddressForm({
         <Field label="State" value={state} onChange={setState} placeholder="Osun" />
       </div>
       <Field
-        label="Phone for the rider"
+        label="Phone for the rider (required)"
         value={phone}
         onChange={setPhone}
         placeholder="0801 234 5678"
