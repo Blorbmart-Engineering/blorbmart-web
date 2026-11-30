@@ -314,7 +314,7 @@ function fieldsFor(ticket: EventTicket): { label: string; value: string }[] {
   return fields.slice(0, 3)
 }
 
-function TicketStub({ ticket, qr }: { ticket: EventTicket; qr: string | null }) {
+export function TicketStub({ ticket, qr }: { ticket: EventTicket; qr: string | null }) {
   const usable = ticketIsUsable(ticket)
   const voided = ticket.status === 'cancelled' || ticket.status === 'refunded'
   const fields = fieldsFor(ticket)

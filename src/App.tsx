@@ -71,6 +71,8 @@ const BillHistoryScreen = lazy(() => import('./pages/BillHistoryScreen'))
 const EventsScreen = lazy(() => import('./pages/EventsScreen'))
 const EventDetailScreen = lazy(() => import('./pages/EventDetailScreen'))
 const TicketCheckoutScreen = lazy(() => import('./pages/TicketCheckoutScreen'))
+const GuestCheckoutScreen = lazy(() => import('./pages/GuestCheckoutScreen'))
+const GuestTicketsScreen = lazy(() => import('./pages/GuestTicketsScreen'))
 const TicketsScreen = lazy(() =>
   import('./pages/TicketsScreen').then((m) => ({ default: m.TicketsScreen })),
 )
@@ -370,10 +372,16 @@ export default function App() {
                 ("Get tickets", "Pay"), and inside the shell the fixed tab bar
                 sat on top of it, so a tap on it landed on a tab. */}
             <Route path="/events/:id" element={<EventDetailScreen />} />
+            {/* The short link organizers share. Same page, no sign-in needed. */}
+            <Route path="/e/:id" element={<EventDetailScreen />} />
             <Route
               path="/events/:id/checkout"
               element={<Protected><TicketCheckoutScreen /></Protected>}
             />
+            {/* Guest checkout and guest tickets: no account. Outside the
+                shell, as both end in a sticky button. */}
+            <Route path="/events/:id/guest" element={<GuestCheckoutScreen />} />
+            <Route path="/t/:orderId" element={<GuestTicketsScreen />} />
             <Route
               path="/tickets"
               element={<Protected><Shell><TicketsScreen /></Shell></Protected>}

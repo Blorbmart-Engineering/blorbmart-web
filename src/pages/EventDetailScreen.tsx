@@ -259,7 +259,8 @@ export default function EventDetailScreen() {
                 ? navigate(`/events/${event.id}/checkout`, {
                     state: { ticketTypeId: selected?.id, max: selected ? orderCeiling(selected) : 1 },
                   })
-                : navigate('/login', { state: { from: `/events/${event.id}` } })
+                : // No account needed: name, email and phone, tickets by email.
+                  navigate(`/events/${event.id}/guest`, { state: { ticketTypeId: selected?.id } })
             }
           />
         </StickyFooter>

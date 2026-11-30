@@ -180,6 +180,66 @@ export async function setEventGoing(eventId: string, going: boolean): Promise<Go
   return goingListFromMap(await Api.post(goingPath(eventId), { body: { going } }))
 }
 
+/* ── Guest tickets (no account) ──────────────────────────────────────────── */
+
+const eventPath = (eventId: string) => `/api/events/${encodeURIComponent(eventId)}`
+
+/** Emails a 6-digit code to a guest claiming a free ticket. */
+export async function requestGuestCode(eventId: string, email: string): Promise<void> {
+  await Api.post(`${eventPath(eventId)}/guest-code`, { auth: false, body: { email } })
+}
+
+export interface GuestPurchase {
+  ticketTypeId: string
+  quantity: number
+  name: string
+  email: string
+  phone: string
+  code?: string
+}
+
+/**
+ * Buys (or, free, claims) tickets as a guest. A paid order comes back with
+ * Paystack's URL; Paystack returns the buyer to /t/<order>?k=<key>.
+ */
+export async function guestPurchase(
+  eventId: string,
+  body: GuestPurchase,
+): Promise<TicketOrder & { key: string }> {
+  const data = await Api.post(`${eventPath(eventId)}/guest-purchase`, { auth: false, body })
+  return { ...ticketOrderFromMap(data), key: String((data as Record<string, unknown>).key || '') }
+}
+
+export interface GuestOrder extends TicketOrder {
+  holderName: string
+  guestEmail: string
+  event: { id: string; title: string; startsAt: string | null; venueName: string; venueAddress: string; coverUrl: string } | null
+}
+
+/** A guest's order and tickets, by the key in their link. */
+export async function guestOrder(orderId: string, key: string): Promise<GuestOrder> {
+  const data = (await Api.get(`/api/events/guest-orders/${encodeURIComponent(orderId)}`, {
+    auth: false,
+    query: { k: key },
+  })) as Record<string, unknown>
+  const event = (data.event && typeof data.event === 'object' ? data.event : null) as Record<string, unknown> | null
+  return {
+    ...ticketOrderFromMap(data),
+    holderName: String(data.holderName || ''),
+    guestEmail: String(data.guestEmail || ''),
+    event: event
+      ? {
+          id: String(event.id || ''),
+          title: String(event.title || ''),
+          startsAt: event.startsAt ? String(event.startsAt) : null,
+          venueName: String(event.venueName || ''),
+          venueAddress: String(event.venueAddress || ''),
+          coverUrl: String(event.coverUrl || ''),
+        }
+      : null,
+  }
+}
+
 export function clearEventsCache(): void {
   cached = null
   cachedAt = 0

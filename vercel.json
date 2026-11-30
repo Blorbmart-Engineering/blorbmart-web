@@ -20,6 +20,17 @@
       "destination": "/api/share?kind=event&id=:id"
     },
     {
+      "source": "/e/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|WhatsApp|Twitterbot|Slackbot|TelegramBot|Discordbot|LinkedInBot|Pinterest|redditbot|SkypeUriPreview|Embedly|vkShare|Viber).*"
+        }
+      ],
+      "destination": "/api/share?kind=event&id=:id"
+    },
+    {
       "source": "/r/:id",
       "has": [
         {
